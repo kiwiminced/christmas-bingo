@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#14092e">
+  <title>Noël Pop Bingo 3D</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.174.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.174.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="backdrop" aria-hidden="true">
+    <div class="bokeh b1"></div>
+    <div class="bokeh b2"></div>
+    <div class="bokeh b3"></div>
+    <div class="bokeh b4"></div>
+    <div class="stage-rays"></div>
+  </div>
+
+  <canvas id="stage-canvas" aria-label="3D"></canvas>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div id="fairy-lights" aria-hidden="true"></div>
+
+  <div id="hud">
+    <!-- Top-left compact numeric progress pill -->
+    <div id="progress-pill" class="glass-pill" aria-label="0 / 75">
+      <svg class="progress-ring" viewBox="0 0 44 44" aria-hidden="true">
+        <defs>
+          <linearGradient id="progGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#FFE066"/>
+            <stop offset="50%" stop-color="#FF2A5F"/>
+            <stop offset="100%" stop-color="#00D67D"/>
+          </linearGradient>
+        </defs>
+        <circle class="ring-track" cx="22" cy="22" r="17"/>
+        <circle id="progress-arc" class="ring-fill" cx="22" cy="22" r="17"/>
+      </svg>
+      <span class="progress-nums">
+        <span id="drawn-count">0</span><span class="slash">/</span><span class="total-num">75</span>
+      </span>
+    </div>
+
+    <!-- Bottom-center always-visible recent balls dock (last 7) -->
+    <button id="recent-dock" type="button" aria-label="B-I-N-G-O">
+      <div id="recent-tray"></div>
+    </button>
+
+    <!-- Bottom-right floating icon-only controls -->
+    <div id="control-dock" class="dock">
+      <button id="btn-draw" class="dock-btn dock-draw" type="button" aria-label="Draw">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.6-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z" fill="currentColor"/>
+        </svg>
+      </button>
+
+      <button id="btn-history" class="dock-btn" type="button" aria-label="Grid">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="5" height="5" rx="1.2"/>
+          <rect x="9.5" y="3" width="5" height="5" rx="1.2"/>
+          <rect x="16" y="3" width="5" height="5" rx="1.2"/>
+          <rect x="3" y="9.5" width="5" height="5" rx="1.2"/>
+          <rect x="9.5" y="9.5" width="5" height="5" rx="1.2"/>
+          <rect x="16" y="9.5" width="5" height="5" rx="1.2"/>
+          <rect x="3" y="16" width="5" height="5" rx="1.2"/>
+          <rect x="9.5" y="16" width="5" height="5" rx="1.2"/>
+          <rect x="16" y="16" width="5" height="5" rx="1.2"/>
+        </svg>
+      </button>
+
+      <button id="btn-bingo" class="dock-btn dock-party" type="button" aria-label="BINGO">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5.8 11.3 2 22l10.7-3.79"/>
+          <path d="M4 3h.01M22 8h.01M15 2h.01M22 20h.01"/>
+          <path d="m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10"/>
+          <path d="m22 13-.82-.33c-.86-.34-1.82.2-1.98 1.11-.11.7-.72 1.22-1.43 1.22H17"/>
+          <path d="m11 2 .33.82c.34.86-.2 1.82-1.11 1.98-.7.11-1.22.72-1.22 1.43V7"/>
+          <path d="M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z"/>
+        </svg>
+      </button>
+
+      <button id="btn-auto" class="dock-btn" type="button" aria-label="Auto" aria-pressed="false">
+        <svg class="auto-ring" viewBox="0 0 44 44" aria-hidden="true">
+          <circle id="auto-arc" cx="22" cy="22" r="20"/>
+        </svg>
+        <svg class="icon-auto-idle" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 6v6l4 2"/>
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+          <path d="M3 3v5h5"/>
+        </svg>
+        <svg class="icon-auto-on" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+          <rect x="6" y="5" width="4.5" height="14" rx="1.5"/>
+          <rect x="13.5" y="5" width="4.5" height="14" rx="1.5"/>
+        </svg>
+      </button>
+
+      <button id="btn-undo" class="dock-btn" type="button" aria-label="Undo">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 14 4 9l5-5"/>
+          <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>
+        </svg>
+      </button>
+
+      <button id="btn-sound" class="dock-btn" type="button" aria-label="Audio" aria-pressed="true">
+        <svg class="icon-sound-on" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 5 6 9H2v6h4l5 4V5Z"/>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+        </svg>
+        <svg class="icon-sound-off" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 5 6 9H2v6h4l5 4V5Z"/>
+          <path d="m22 9-6 6"/>
+          <path d="m16 9 6 6"/>
+        </svg>
+      </button>
+
+      <button id="btn-fullscreen" class="dock-btn" type="button" aria-label="Fullscreen">
+        <svg class="icon-fs-enter" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 8V5a2 2 0 0 1 2-2h3"/>
+          <path d="M16 3h3a2 2 0 0 1 2 2v3"/>
+          <path d="M21 16v3a2 2 0 0 1-2 2h-3"/>
+          <path d="M8 21H5a2 2 0 0 1-2-2v-3"/>
+        </svg>
+        <svg class="icon-fs-exit" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 3v3a2 2 0 0 1-2 2H3"/>
+          <path d="M21 8h-3a2 2 0 0 1-2-2V3"/>
+          <path d="M3 16h3a2 2 0 0 1 2 2v3"/>
+          <path d="M16 21v-3a2 2 0 0 1 2-2h3"/>
+        </svg>
+      </button>
+
+      <div id="reset-wrap">
+        <button id="btn-reset" class="dock-btn dock-reset" type="button" aria-label="Reset">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+        </button>
+        <button id="btn-reset-confirm" class="dock-btn dock-confirm" type="button" aria-label="Confirm" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 6 9 17l-5-5"/>
+          </svg>
+        </button>
+        <button id="btn-reset-cancel" class="dock-btn dock-cancel" type="button" aria-label="Cancel" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- On-demand Full History Board Overlay -->
+  <div id="history-overlay" role="dialog" aria-modal="true" hidden>
+    <div class="overlay-card">
+      <div class="overlay-top">
+        <div class="overlay-stat">
+          <span id="overlay-count">0</span><span class="slash">/</span><span class="total-num">75</span>
+        </div>
+        <div class="overlay-switch">
+          <button id="btn-view-grid" class="seg-btn active" type="button" aria-label="BINGO">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+              <rect x="3" y="4" width="18" height="4" rx="1.2"/>
+              <rect x="3" y="10" width="18" height="4" rx="1.2"/>
+              <rect x="3" y="16" width="18" height="4" rx="1.2"/>
+            </svg>
+          </button>
+          <button id="btn-view-order" class="seg-btn" type="button" aria-label="Order">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M12 7v5l3.5 2"/>
+            </svg>
+          </button>
+        </div>
+        <button id="btn-close-history" class="seg-btn close-btn" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div id="board-grid" class="board-grid"></div>
+      <div id="board-order" class="board-order" hidden></div>
+    </div>
+  </div>
+
+  <!-- BINGO! Fullscreen Celebration Emblem -->
+  <div id="bingo-celebration" aria-hidden="true" hidden>
+    <div class="bingo-burst">
+      <div class="bingo-stars"></div>
+      <div class="bingo-word">
+        <span class="bl b">B</span>
+        <span class="bl i">I</span>
+        <span class="bl n">N</span>
+        <span class="bl g">G</span>
+        <span class="bl o">O</span>
+        <span class="bl bang">!</span>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "christmas-bingo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "3D Pop-Party Christmas Bingo for venue big screens (Three.js + Cloudflare Workers)",
+  "type": "module",
+  "scripts": {
+    "dev": "npx -y serve public -l 4173",
+    "deploy": "npx wrangler deploy"
+  }
+}
